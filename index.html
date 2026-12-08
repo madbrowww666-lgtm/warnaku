@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WarnaKu — Colorblind Fashion &amp; Palette Accessibility Assistant</title>
+<meta name="description" content="WarnaKu helps colorblind shoppers check outfit color pairs: live protanopia, deuteranopia and tritanopia simulations plus a deterministic harmony and contrast score. 100% offline, photos never leave your device.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#builder">Skip to the outfit builder</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="masthead-kicker">Hack4Service · AcessHack</p>
+    <h1 class="brand">Warna<em>Ku</em></h1>
+    <p class="tagline">The colorblind fashion &amp; palette accessibility assistant.<br>
+    See your outfit the way others see it — then check the numbers before you buy.</p>
+    <ul class="badges" aria-label="Product guarantees">
+      <li>100% offline</li>
+      <li>No uploads — photos never leave your device</li>
+      <li>Deterministic score, no AI guessing</li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="intro" aria-labelledby="intro-h">
+    <h2 id="intro-h">Why WarnaKu?</h2>
+    <p>Roughly 1 in 12 men and 1 in 200 women live with color-vision deficiency. For them,
+    a red top and a green skirt can quietly merge into one brown blur — and most shopping
+    tools never mention it. WarnaKu answers one narrow question well:
+    <strong>does this color pair still work when red, green, or blue vision is missing?</strong>
+    Pick two garment colors (or photograph a garment), see the pair under all three
+    deficiencies, and read a plain-language score you can trust — the same inputs always
+    give the same score.</p>
+  </section>
+
+  <section id="builder" class="card" aria-labelledby="builder-h">
+    <h2 id="builder-h">1 · Build your outfit</h2>
+
+    <div class="builder-grid">
+      <div class="controls">
+        <fieldset class="picker">
+          <legend>Top color</legend>
+          <div class="swatches" id="top-swatches" role="presentation"></div>
+          <p class="selected-line">Selected top: <strong id="top-name">—</strong></p>
+          <label class="custom-color">Custom top color
+            <input type="color" id="top-custom" value="#C0392B">
+          </label>
+        </fieldset>
+
+        <fieldset class="picker">
+          <legend>Bottom color</legend>
+          <div class="swatches" id="bottom-swatches" role="presentation"></div>
+          <p class="selected-line">Selected bottom: <strong id="bottom-name">—</strong></p>
+          <label class="custom-color">Custom bottom color
+            <input type="color" id="bottom-custom" value="#1F3A5F">
+          </label>
+        </fieldset>
+      </div>
+
+      <figure class="outfit-stage">
+        <div id="outfit-main" role="img"
+             aria-label="Outfit preview figure wearing the selected top and bottom colors"></div>
+        <figcaption id="outfit-caption">—</figcaption>
+      </figure>
+
+      <div class="score-card" aria-labelledby="score-h">
+        <h3 id="score-h">Harmony &amp; Contrast Score</h3>
+        <p class="score-big"><span id="score-number">–</span><span class="score-of">/ 100</span></p>
+        <p class="verdict" id="score-verdict">—</p>
+        <div class="bars">
+          <div class="bar-row">
+            <span class="bar-label" id="lbl-contrast">Lightness contrast</span>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar-contrast"></div></div>
+            <span class="bar-value" id="val-contrast">–</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" id="lbl-harmony">Hue harmony</span>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar-harmony"></div></div>
+            <span class="bar-value" id="val-harmony">–</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" id="lbl-cvd">Color-vision safety</span>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar-cvd"></div></div>
+            <span class="bar-value" id="val-cvd">–</span>
+          </div>
+        </div>
+        <ul class="explain" id="explain-list"></ul>
+        <p class="sr-only" role="status" aria-live="polite" id="live-summary"></p>
+      </div>
+    </div>
+
+    <h3 class="sim-h" id="sim-h">How this pair looks under each color-vision deficiency</h3>
+    <div class="sim-strip" id="sim-strip" role="group" aria-labelledby="sim-h"></div>
+
+    <h3 class="rec-h" id="rec-h">Clash-free partners for your top</h3>
+    <p class="rec-note">Ranked by color-vision safety and hue harmony against your chosen top.
+    Select one to apply it as the bottom.</p>
+    <div class="rec-list" id="rec-list" role="group" aria-labelledby="rec-h"></div>
+  </section>
+
+  <section class="card" aria-labelledby="photo-h">
+    <h2 id="photo-h">2 · Check a real garment photo</h2>
+    <p>Upload a photo of a garment — a flat-lay or a product shot works best. WarnaKu shows it
+    under normal vision and all three deficiencies, then reads the garment's three dominant
+    colors and scores the top two as an outfit pair. Everything is computed on this device;
+    the photo is never uploaded anywhere.</p>
+
+    <div class="photo-controls">
+      <label class="file-label">Upload a garment photo
+        <input type="file" id="photo-input" accept="image/*">
+      </label>
+      <span class="or">or try a demo garment:</span>
+      <button type="button" class="btn" id="demo-a">Demo A · Red–green striped sweater</button>
+      <button type="button" class="btn" id="demo-b">Demo B · Navy shirt, mustard pocket</button>
+    </div>
+    <p class="photo-status" id="photo-status" role="status">No photo yet — the panels below show the demo sweater.</p>
+
+    <div class="photo-grid">
+      <figure class="photo-panel">
+        <canvas id="cv-normal" width="360" height="270"></canvas>
+        <figcaption><strong>Normal vision</strong> — the photo as most people see it.</figcaption>
+      </figure>
+      <figure class="photo-panel">
+        <canvas id="cv-protanopia" width="360" height="270"></canvas>
+        <figcaption><strong>Protanopia</strong> — no red vision. Reds darken and slide toward olive.</figcaption>
+      </figure>
+      <figure class="photo-panel">
+        <canvas id="cv-deuteranopia" width="360" height="270"></canvas>
+        <figcaption><strong>Deuteranopia</strong> — no green vision. Reds and greens move toward each other.</figcaption>
+      </figure>
+      <figure class="photo-panel">
+        <canvas id="cv-tritanopia" width="360" height="270"></canvas>
+        <figcaption><strong>Tritanopia</strong> — no blue vision. Blues turn greenish, yellows turn pinkish.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Dominant colors in this garment</h3>
+    <ul class="dominant-list" id="dominant-list"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="method-h">
+    <h2 id="method-h">3 · How the score works — and its honest limits</h2>
+    <div class="method-grid">
+      <div>
+        <h3>The method</h3>
+        <ul>
+          <li><strong>Simulation:</strong> Machado, Oliveira &amp; Fernandes (2009) color-vision-deficiency
+          matrices at full severity, applied per pixel and per garment color.</li>
+          <li><strong>Lightness contrast (35%):</strong> the WCAG contrast ratio between the two colors —
+          pairs that differ in lightness stay readable in any vision.</li>
+          <li><strong>Hue harmony (30%):</strong> the distance between the two hues on the color wheel,
+          scored against the classic harmony anchors (analogous, triadic, split-complementary, complementary).
+          Near-neutral colors score a fixed 75 — neutrals pair with almost anything.</li>
+          <li><strong>Color-vision safety (35%):</strong> under each simulation, the Lab ΔE distance between
+          the two simulated colors, averaged. If a pair collapses into one color for a colorblind
+          viewer, this component collapses too.</li>
+          <li><strong>Deterministic:</strong> a pure function of the two colors. Same pair, same score,
+          every time — no randomness, no language model, no server.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Honest limits</h3>
+        <ul>
+          <li><strong>Guidance, not a diagnosis.</strong> WarnaKu does not test or diagnose any vision condition.</li>
+          <li><strong>Screen colors vary by display.</strong> Fabric in daylight can look different from
+          any simulation; treat the score as a strong hint, not a guarantee.</li>
+          <li>Simulations model complete deficiencies at full severity. Partial deficiencies
+          (the more common case) sit between the normal and simulated views.</li>
+          <li>Dominant-color reading works best on clear, well-lit garment photos; busy backgrounds
+          can pull the reading off the garment.</li>
+        </ul>
+        <h3>Privacy</h3>
+        <p>WarnaKu is a single static page. It makes no network requests: your photos and color
+        choices never leave this device, and nothing is stored after you close the tab.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>WarnaKu — built for Hack4Service: AcessHack. Stack: one HTML file, one CSS file, two
+  JavaScript files. No build step, no framework, no API, no tracking.</p>
+</footer>
+
+<script src="color.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
