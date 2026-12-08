@@ -272,7 +272,7 @@
       var name = nearestName(d.hex);
       li.innerHTML =
         '<span class="dom-sw" style="background:' + d.hex + '" aria-hidden="true"></span>' +
-        '<span><strong>' + name + '</strong> ' + d.hex.toUpperCase() + ' · ' + d.share + '% of the garment</span>';
+        '<span><strong>' + name + '</strong> ' + d.hex.toUpperCase() + ' · ' + d.share + '% of the photo</span>';
 
       var bTop = document.createElement('button');
       bTop.type = 'button';
@@ -361,10 +361,113 @@
     img.src = url;
   }
 
+  /* ---------- share card (PNG export, drawn locally on canvas) ---------- */
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.rect(x, y, w, h);
+  }
+
+  function drawShareCard() {
+    var W = 1200, H = 630;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var top = state.top, bottom = state.bottom;
+    var res = C.scorePair(top.hex, bottom.hex);
+
+    ctx.fillStyle = '#faf5ec'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#2a2019'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, W - 36, H - 36);
+
+    ctx.fillStyle = '#a44a24';
+    ctx.font = '700 25px Georgia, serif';
+    ctx.fillText('W A R N A K U', 64, 84);
+    ctx.fillStyle = '#2a2019';
+    ctx.font = 'italic 30px Georgia, serif';
+    ctx.fillText('Harmony & Contrast Score', 64, 126);
+
+    /* pair blocks */
+    function block(x, hex, label, name) {
+      ctx.fillStyle = hex; rr(ctx, x, 168, 300, 168, 14); ctx.fill();
+      ctx.strokeStyle = 'rgba(42,32,25,.55)'; ctx.lineWidth = 2; rr(ctx, x, 168, 300, 168, 14); ctx.stroke();
+      ctx.fillStyle = '#5f5142'; ctx.font = '700 21px Georgia, serif';
+      ctx.fillText(label, x, 372);
+      ctx.fillStyle = '#2a2019'; ctx.font = '26px Georgia, serif';
+      ctx.fillText(name, x, 406);
+      ctx.fillStyle = '#5f5142'; ctx.font = '21px Georgia, serif';
+      ctx.fillText(hex.toUpperCase(), x, 436);
+    }
+    block(64, top.hex, 'TOP', top.name);
+    block(396, bottom.hex, 'BOTTOM', bottom.name);
+
+    /* score */
+    ctx.fillStyle = '#2a2019';
+    ctx.font = '700 120px Georgia, serif';
+    ctx.fillText(String(res.total), 792, 268);
+    ctx.font = '30px Georgia, serif'; ctx.fillStyle = '#5f5142';
+    ctx.fillText('/ 100', 796, 308);
+    ctx.font = '700 37px Georgia, serif';
+    ctx.fillStyle = res.verdict === 'Great match' ? '#1e6b34' : res.verdict === 'Risky' ? '#8a5a00' : '#9c1f1f';
+    ctx.fillText(res.verdict, 796, 362);
+    ctx.fillStyle = '#5f5142'; ctx.font = '21px Georgia, serif';
+    ctx.fillText('Contrast ' + Math.round(res.components.contrast) +
+      ' · Harmony ' + Math.round(res.components.harmony) +
+      ' · Safety ' + Math.round(res.components.cvdSafety), 796, 404);
+
+    /* simulation mini-pairs */
+    ctx.fillStyle = '#2a2019'; ctx.font = '700 22px Georgia, serif';
+    ctx.fillText('How this pair looks with color-vision deficiency:', 64, 492);
+    var kinds = [
+      { kind: 'protanopia', label: 'Protanopia' },
+      { kind: 'deuteranopia', label: 'Deuteranopia' },
+      { kind: 'tritanopia', label: 'Tritanopia' }
+    ];
+    kinds.forEach(function (s, i) {
+      var x = 64 + i * 368;
+      var tHex = simHex(top.hex, s.kind), bHex = simHex(bottom.hex, s.kind);
+      ctx.fillStyle = tHex; rr(ctx, x, 512, 62, 44, 8); ctx.fill();
+      ctx.fillStyle = bHex; rr(ctx, x + 70, 512, 62, 44, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(42,32,25,.45)'; ctx.lineWidth = 1.5;
+      rr(ctx, x, 512, 62, 44, 8); ctx.stroke(); rr(ctx, x + 70, 512, 62, 44, 8); ctx.stroke();
+      ctx.fillStyle = '#2a2019'; ctx.font = '700 20px Georgia, serif';
+      ctx.fillText(s.label, x + 146, 532);
+      ctx.fillStyle = '#5f5142'; ctx.font = '19px Georgia, serif';
+      ctx.fillText('appears ' + nearestName(tHex), x + 146, 556);
+      ctx.fillText('+ ' + nearestName(bHex), x + 146, 579);
+    });
+
+    ctx.fillStyle = '#5f5142'; ctx.font = 'italic 19px Georgia, serif';
+    ctx.fillText('WarnaKu — the colorblind fashion & palette accessibility assistant. Guidance, not a diagnosis.', 64, 600);
+    return cv;
+  }
+
+  function shareCard() {
+    var cv = drawShareCard();
+    var status = $('share-status');
+    if (cv.toBlob) {
+      cv.toBlob(function (blob) {
+        if (!blob) { status.textContent = 'The share card could not be created in this browser.'; return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'warnaku-card.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        status.textContent = 'Share card downloaded — a 1200 × 630 PNG of this pair, its score, and how it looks under all three deficiencies.';
+      }, 'image/png');
+    } else {
+      status.textContent = 'The share card could not be created in this browser.';
+    }
+  }
+
   /* ---------- wire up ---------- */
 
   buildSwatches('top-swatches', 'top-color', 'top');
   buildSwatches('bottom-swatches', 'bottom-color', 'bottom');
+  $('share-card-btn').addEventListener('click', shareCard);
   $('top-custom').addEventListener('input', function (e) { setColor('top', e.target.value); });
   $('bottom-custom').addEventListener('input', function (e) { setColor('bottom', e.target.value); });
   $('photo-input').addEventListener('change', function (e) {
